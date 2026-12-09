@@ -2,33 +2,43 @@
 
 Nyora uses a plain Python container and a static frontend. It does not use Hugging Face Spaces. The backend image is multi-platform; build it for the target architecture or use Docker Buildx. The build downloads the local FastEmbed model into the image so the container can start without fetching a model at runtime.
 
-## A. Linux VM with at least 2 GB RAM
+## A. Oracle VM for the full app
 
-An Always Free Arm VM is one possible host. Free tier limits, eligibility, region capacity, and signup requirements change; check the provider's current offer before creating the VM. Oracle currently documents limits for its Always Free A1 resources and notes that capacity can vary by region ([Oracle Always Free resources](https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm)). A VM with 2 GB RAM is the minimum suggested here; more memory gives semantic search more headroom.
+Oracle's Always Free A1 allowance is currently equivalent to 2 OCPUs and 12 GB of memory, with 200 GB of combined boot and block volume storage in the home region. Check the current limits and availability before creating resources ([Oracle Always Free resources](https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm)). The Compose stack runs the frontend, API, and Caddy on the same VM.
 
-1. Create an Ubuntu 24.04 64-bit VM with at least 2 GB RAM. Attach a public IP and create DNS `A`/`AAAA` records for the domain.
-2. In the cloud network security list and host firewall, allow inbound TCP ports 80 and 443. Keep port 8000 private.
+1. Create an Ubuntu 24.04 A1 VM in your home region, using no more than 2 OCPUs and 12 GB of memory. Assign a reserved public IPv4 address so it does not change.
+2. Create a free DuckDNS hostname and point it to the VM's public IPv4 address. In the OCI network security list or network security group, allow inbound TCP 80 and 443 from the internet and TCP 22 only from your IP address. Keep port 8000 private. If UFW is enabled, allow SSH and ports 80/443 there as well.
 3. Install Docker Engine and the Compose plugin by following the current [official Ubuntu installation instructions](https://docs.docker.com/engine/install/ubuntu/). The docs cover the package repository setup and supported Ubuntu releases.
-4. Copy the repository to the VM. Copy the data files into `/opt/nyora/data` (including the database, both vector arrays, both ID lists, `vectors_manifest.json`, and `MANIFEST.json`). Do not add the data files to Git.
-5. Create the environment file and set the public domain and data path:
+4. On the VM, clone the repository and create the data directory:
 
    ```sh
-   cp .env.example .env
+   sudo mkdir -p /opt/nyora/data
+   sudo chown -R ubuntu:ubuntu /opt/nyora
+   git clone https://github.com/033-Archita/Nyora.git /opt/nyora/app
    ```
 
-   Edit `.env`:
+   From PowerShell on your computer, copy the six runtime files from `database/` into `/opt/nyora/data/`. The fixture/build report files are not needed. Keep the data out of Git:
+
+   ```powershell
+   scp .\database\nyora_slim.db .\database\case_vectors.f16.npy .\database\passage_vectors.f16.npy .\database\case_ids.json .\database\passage_ids.json .\database\vectors_manifest.json ubuntu@YOUR_PUBLIC_IP:/opt/nyora/data/
+   ```
+
+   A `MANIFEST.json` is only needed when the app downloads a bundle using `NYORA_DATA_URL`; it is not required when all six runtime files are already present.
+5. In `/opt/nyora/app`, create `.env` directly (for example, with `nano .env`). Do not commit it. The project intentionally does not include an environment file in Git:
 
    ```dotenv
    NYORA_DATA_HOST=/opt/nyora/data
-   DOMAIN=nyora.example.org
+   NYORA_DATA_URL=
+   DOMAIN=nyora-api.duckdns.org
    HTTP_PORT=80
    HTTPS_PORT=443
    SEMANTIC=auto
-   ALLOWED_ORIGINS=https://nyora.example.org
+   ALLOWED_ORIGINS=https://nyora-api.duckdns.org
+   RATE_LIMIT=60
    VITE_API_BASE=
    ```
 
-   The Vite base is empty because Caddy serves the frontend and API on the same origin. If the frontend is hosted elsewhere, set `ALLOWED_ORIGINS` to that exact origin and build it with that API address.
+   Replace `nyora-api.duckdns.org` with your DuckDNS hostname. `VITE_API_BASE` stays empty because Caddy serves the frontend and API on the same origin. If the Vercel frontend is used instead, set `ALLOWED_ORIGINS` to its exact HTTPS origin and build it with `VITE_API_BASE` set to this API hostname.
 6. Start the services:
 
    ```sh
