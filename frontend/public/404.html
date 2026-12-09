@@ -1,0 +1,7 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><script>
+const route = location.pathname + location.search + location.hash;
+sessionStorage.setItem('nyora-redirect', route);
+const repoRoot = location.pathname.split('/').slice(0, 2).join('/') + '/';
+location.replace(repoRoot);
+</script></head><body>Opening Nyora…</body></html>

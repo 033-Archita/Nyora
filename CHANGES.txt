@@ -1,0 +1,29 @@
+Nyora: code changes made while preparing the report
+====================================================
+
+Only ONE code change was made. Nothing else in the backend, frontend,
+database or scripts was edited.
+
+File changed
+  frontend/src/App.tsx   (case page, "Case DNA" block)
+
+Problem
+  In the real database, case_dna.outcome is an object
+  ({label, source, raw, tail_label, tail_terms, agrees, evidence}).
+  The test fixture stores it as a plain string. The case page rendered the
+  object directly, so React threw "Objects are not valid as a React child"
+  and every case page (Overview tab) showed "This page could not be displayed".
+  Result on real data before the fix: 50 of 50 sampled case pages crashed.
+
+Fix
+  Before:  Outcome: {c.dna?.outcome||'Not recorded'}
+  After:   Outcome: {(typeof c.dna?.outcome==='string'?c.dna.outcome:c.dna?.outcome?.label)||'Not recorded'}
+  Works with both the fixture (string) and the real data (object).
+  Result after the fix: 50 of 50 sampled case pages load.
+
+How to apply (pick one)
+  1. Copy frontend/src/App.tsx from this zip over your frontend/src/App.tsx.
+  2. Or from the project root:  git apply nyora_frontend_fix.patch
+     (or: patch -p1 < nyora_frontend_fix.patch)
+
+Then run:  cd frontend && npm run typecheck && npm run lint && npm test

@@ -1,0 +1,24 @@
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.venv/
+node_modules/
+dist/
+coverage/
+*.pyc
+.env*
+**/.env*
+AGENTS.md
+DECISIONS.md
+CODEX_TASKS.md
+nyora_frontend_fix.patch
+data codes.zip
+data/
+database/
+backend/tests/fixtures/data/
+backend/*.egg-info/
+frontend/test-results/
+frontend/playwright-report/
+frontend/tsconfig.tsbuildinfo
+QA_artifacts/
+frontend/QA_artifacts/

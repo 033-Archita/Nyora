@@ -1,0 +1,12 @@
+.git
+.venv
+**/__pycache__
+**/.pytest_cache
+**/.ruff_cache
+**/node_modules
+**/dist
+**/test-results
+data
+database
+backend/tests/fixtures/data
+QA_artifacts

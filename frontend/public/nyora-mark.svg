@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 220" role="img" aria-label="Nyora scales mark">
+  <g fill="#3A241E" stroke="#3A241E" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M110 27v139" stroke-width="9"/>
+    <path d="M98 40c-5-6-5-12 0-16 2-2 3-5 3-9 5 3 8 7 8 12 3-5 7-8 13-10-1 6-2 10-6 14 5 1 8 5 8 10-8-2-14 0-19 5z"/>
+    <path d="M110 48 36 63M110 48l74 15" fill="none" stroke-width="5"/>
+    <path d="M37 64 12 112M37 64l26 48M183 64l-26 48M183 64l25 48" fill="none" stroke-width="3"/>
+    <path d="M8 111c2 18 58 18 62 0zM154 111c3 18 58 18 62 0z"/>
+    <path d="M95 166h30l8 17H87zM82 183h56c6 0 10 4 10 9v7H72v-7c0-5 4-9 10-9z"/>
+  </g>
+</svg>
